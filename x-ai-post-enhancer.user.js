@@ -55,7 +55,7 @@
             return null;
         }
 
-        const response = await fetch(`${config.baseUrl}/chat/completions`, {
+        const response = await fetch(`${config.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -97,11 +97,12 @@
         const box = getComposeBox();
         if (!box) {
             alert('找不到发帖框，请先点击发帖按钮打开编辑器');
-            return;
+            return false;
         }
         box.focus();
         document.execCommand('selectAll', false, null);
         document.execCommand('insertText', false, text);
+        return true;
     }
 
     function createButton() {
@@ -134,10 +135,11 @@
             btn.innerHTML = '⏳ 优化中...';
             try {
                 const result = await callAI(text);
-                if (result) {
-                    setText(result);
+                if (result && setText(result)) {
                     btn.innerHTML = '✅ 已优化';
                     setTimeout(() => { btn.innerHTML = '✨ AI 优化'; }, 2000);
+                } else {
+                    btn.innerHTML = '✨ AI 优化';
                 }
             } catch (err) {
                 alert('优化失败：' + err.message);
